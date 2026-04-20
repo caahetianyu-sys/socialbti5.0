@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social BTI 3.7 | 深度社交人格测评</title>
+<style>
+:root {
+--primary: #2d6a4f;
+--bg: #f2f8f5; /* 极淡绿色背景 */
+--card: #ffffff;
+--text-main: #1b4332;
+--text-gray: #6b7280;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+}
+body {
+font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: var(--bg);
+color: var(--text-main);
+line-height: 1.6;
+}
+/* 封面页 */
+#cover-page {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-height: 100vh;
+text-align: center;
+padding: 20px;
+}
+.cover-tag {
+color: var(--primary);
+font-weight: bold;
+letter-spacing: 3px;
+margin-bottom: 10px;
+font-size: 0.8rem;
+}
+.cover-title {
+font-size: 3.2rem;
+font-weight: 900;
+margin-bottom: 20px;
+letter-spacing: -2px;
+}
+.btn-start {
+background: var(--primary);
+color: white;
+border: none;
+padding: 18px 65px;
+border-radius: 50px;
+font-size: 1.1rem;
+font-weight: 600;
+cursor: pointer;
+box-shadow: 0 10px 20px rgba(45,106,79,0.15);
+transition: 0.3s;
+}
+.btn-start:active {
+transform: scale(0.96);
+}
+/* 答题页 */
+#quiz-page {
+display: none;
+padding: 40px 15px;
+max-width: 600px;
+margin: 0 auto;
+}
+.q-card {
+background: var(--card);
+padding: 30px;
+border-radius: 24px;
+margin-bottom: 20px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+.q-title {
+font-size: 1.15rem;
+font-weight: 700;
+margin-bottom: 20px;
+color: #081c15;
+}
+.opt-group {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.opt-btn {
+padding: 16px 20px;
+border: 1.5px solid #edf2f0;
+border-radius: 14px;
+background: white;
+cursor: pointer;
+text-align: left;
+transition: 0.2s;
+font-size: 1rem;
+color: #444;
+}
+.opt-btn.selected {
+background: #d8f3dc;
+border-color: var(--primary);
+color: var(--primary);
+font-weight: 600;
+}
+/* 结果页 */
+#result-page {
+display: none;
+padding: 40px 15px;
+max-width: 650px;
+margin: 0 auto;
+}
+.res-main {
+background: white;
+border-radius: 32px;
+padding: 45px 30px;
+box-shadow: 0 15px 45px rgba(0,0,0,0.05);
+text-align: center;
+}
+.p-name {
+font-size: 3.8rem;
+font-weight: 900;
+color: var(--primary);
+margin: 5px 0;
+letter-spacing: -3px;
+}
+.res-quote {
+font-style: italic;
+color: var(--text-gray);
+margin-bottom: 35px;
+font-size: 1.1rem;
+}
+/* 维度图 */
+.analysis-box {
+text-align: left;
+margin: 30px 0;
+padding-top: 25px;
+border-top: 1px solid #f0f5f2;
+}
+.dim-item {
+margin-bottom: 20px;
+}
+.dim-info {
+display: flex;
+justify-content: space-between;
+font-size: 0.85rem;
+margin-bottom: 6px;
+font-weight: 700;
+color: #2d6a4f;
+}
+.dim-bar {
+height: 6px;
+background: #eef3f0;
+border-radius: 3px;
+overflow: hidden;
+}
+.dim-fill {
+height: 100%;
+background: var(--primary);
+transition: 1.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.desc-box {
+background: #f7fdf9;
+padding: 25px;
+border-radius: 20px;
+text-align: left;
+margin-top: 30px;
+border-left: 6px solid var(--primary);
+}
+.desc-title {
+font-weight: 800;
+margin-bottom: 12px;
+color: var(--primary);
+font-size: 1.1rem;
+}
+.desc-content {
+font-size: 0.98rem;
+color: #344e41;
+line-height: 1.7;
+white-space: pre-line;
+}
+.footer-btn {
+background: #f2f8f5;
+color: #4a7c64;
+width: 100%;
+margin-top: 30px;
+padding: 15px;
+border: none;
+border-radius: 12px;
+font-weight: 600;
+cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div id="cover-page">
+<div class="cover-tag">UNIVERSITY SOCIAL RESEARCH</div>
+<h1 class="cover-title">SOCIAL BTI</h1>
+<p style="color: var(--text-gray); margin-bottom: 45px; max-width: 280px; font-size: 0.95rem;">基于 17 个维度的社交偏好算法<br>精准定位你的校园人格病灶</p>
+<button class="btn-start" onclick="startQuiz()">开始捕捉灵魂</button>
+</div>
+
+<div id="quiz-page">
+<div id="questions-container"></div>
+<div style="text-align:center; padding: 40px 0;">
+<button id="submit-btn" class="btn-start" style="display:none;" onclick="calculateResult()">生成深度分析报告</button>
+</div>
+</div>
+
+<div id="result-page">
+<div class="res-main">
+<div style="font-size: 0.75rem; letter-spacing: 4px; color: var(--text-gray); font-weight: 800; text-transform: uppercase;">Type Analysis Report</div>
+<div id="p-name" class="p-name"></div>
+<p id="res-quote" class="res-quote"></p>
+<div class="analysis-box"><div id="dims"></div></div>
+<div class="desc-box">
+<div class="desc-title">角色画像 / Profile</div>
+<div id="p-desc" class="desc-content"></div>
+</div>
+<button class="footer-btn" onclick="location.reload()">重新测试</button>
+</div>
+</div>
+
+<script>
+const WEB3_KEY = "995eebab-64f3-43ca-a046-d99fbed1062a";
+const questions = [
+{ q: "1. 此时此刻，你认为校园里的社交对你来说是有意义的吗？", options: ["A. 极具意义", "B. 偶尔有意义", "C. 某种互助劳动", "D. 毫无意义"], weights: [0, 2, 5, 8], dim: 0 },
+{ q: "2. 在目前的社交关系中，你通常扮演什么样的角色？", options: ["A. 组局者", "B. 附和者", "C. 观察者", "D. 弃权者"], weights: [0, 3, 6, 8], dim: 3 },
+{ q: "3. 疲惫的一天回到宿舍，你更有可能向谁倾诉？", options: ["A. 舍友", "B. 线上老友", "C. 没人，自我代谢", "D. 不需要倾诉"], weights: [1, 4, 7, 0], dim: 0 },
+{ q: "4. 目前的校园社交状态让你感到舒服吗？", options: ["A. 非常舒适", "B. 尚可忍受", "C. 明显的社交压力", "D. 社交失语状态"], weights: [0, 3, 6, 8], dim: 1 },
+{ q: "5. 面对很欣赏的人，你会主动开启 Deep Talk 吗？", options: ["A. 会，渴望挖掘灵魂", "B. 视氛围而定", "C. 不会，怕冒犯边界", "D. 没兴趣"], weights: [1, 3, 5, 8], dim: 0 },
+{ q: "6. 你参加集体活动通常是出于什么动机？", options: ["A. 发自内心", "B. 为了绩点或人脉", "C. 害怕被孤立", "D. 已经不参加了"], weights: [0, 4, 6, 8], dim: 3 },
+{ q: "7. 你认为“合群”这个词是褒义还是贬义？", options: ["A. 褒义", "B. 中性", "C. 略带贬义", "D. 极度厌恶"], weights: [0, 3, 5, 7], dim: 1 },
+{ q: "8. 决定推掉社交邀约时，你的感受是？", options: ["A. 遗憾", "B. 平静", "C. 焦虑", "D. 逃出生天"], weights: [0, 2, 5, 8], dim: 1 },
+{ q: "9. 是否觉得在网络上比在现实中更健谈？", options: ["A. 否", "B. 文字更有安全感", "C. 都不说话", "D. 网络生龙活虎"], weights: [0, 4, 2, 7], dim: 2 },
+{ q: "10. 你看来理想的宿舍关系应该是？", options: ["A. 亲密无间", "B. 礼貌客气", "C. 井水不犯河水", "D. 只是陌生人"], weights: [0, 4, 6, 8], dim: 1 },
+{ q: "11. 面对社交网络上的点赞，你的心态是？", options: ["A. 重要反馈", "B. 社交税", "C. 疲惫虚假", "D. 已关闭朋友圈"], weights: [1, 4, 6, 8], dim: 2 },
+{ q: "12. 是否曾为了进入圈子刻意改变言谈举止？", options: ["A. 经常", "B. 偶尔", "C. 很少", "D. 从不"], weights: [0, 3, 6, 8], dim: 3 },
+{ q: "13. 当你在人群中感到孤独时？", options: ["A. 寻找话题", "B. 接受状态", "C. 惊恐想逃", "D. 已经是常态"], weights: [1, 4, 6, 8], dim: 1 },
+{ q: "14. 真正的朋友在大学是可遇不可求的吗？", options: ["A. 不是", "B. 是的", "C. 不相信连接", "D. 没所谓"], weights: [0, 4, 6, 8], dim: 0 },
+{ q: "15. 社交疲惫的主要来源？", options: ["A. 时间管理", "B. 情绪劳动", "C. 意义缺失", "D. 存在感缺失"], weights: [1, 5, 7, 8], dim: 1 },
+{ q: "16. 假如有一个不需要社交的避难所？", options: ["A. 偶尔躲避", "B. 充电站", "C. 永远住进去", "D. 住在数字避难所"], weights: [1, 4, 7, 8], dim: 2 },
+{ q: "17. 你是在主宰社交，还是被拖着走？", options: ["A. 绝对主宰", "B. 基本平衡", "C. 被动应付", "D. 已经弃权"], weights: [0, 3, 6, 8], dim: 3 }
+];
+const personaData = {
+GOAT: {
+name: "GOAT",
+quote: "“群山并不寂寞，因为它们自成世界。”",
+desc: "你拥有极高的自我自洽度。你不需要通过他人的反馈来确认价值。社交对你而言是可控资源而非负担。"
+},
+ZOMBIE: {
+name: "ZOMBIE",
+quote: "“微笑是我的工作，沉默是我的下班。”",
+desc: "你正在经历‘集体性社交过劳’。维持体面的礼仪榨干了你的情绪带宽。虽然身在局中，但心已下线。"
+},
+LOSER: {
+name: "LOSER",
+quote: "“现实是荒原，数字是温室。”",
+desc: "你对现实社交产生了防御机制。因为害怕被审视，你躲进了虚拟世界的怀抱。你更习惯在数字世界里寻找灵魂回声。"
+},
+Submariner: {
+name: "Submariner",
+quote: "“别 Cue 我，除非你带了撬棍。”",
+desc: "【潜水艇】\n极致的被动主义者。你就在水下，雷达能扫到你，但你绝不主动露头。开启对话对你来说能量开销太大，但只要有人主动投掷硬核话题，你瞬间变身话痨。"
+},
+Janus: {
+name: "Janus",
+quote: "“网上谈笑风生，线下查无此人。”",
+desc: "【双面人】\n朋友圈里的精致灵魂，现实里的走位大师。你怕的不是社交，是怕‘现实’破坏了你的网感。你渴望连接，但更怕被现实目光直接灼伤。"
+},
+Examiner: {
+name: "Examiner",
+quote: "“你的灵魂未通过本轮政审。”",
+desc: "【审查官】\n精神洁癖重症患者。你不是不能社交，你是看不起无趣的寒暄。你在等一个能通关的满分灵魂，导致你在现实中筑起高墙，成了一座孤傲的考场。"
+},
+Invisibler: {
+name: "Invisibler",
+quote: "“我也在场，只是自带隐身滤镜。”",
+desc: "【透明人】\n社交背景板。你参与了所有的局，合照里也有你，但大家散场时没人记得你说了什么。渴望融入但缺乏抓手，你其实很有趣，只是还没找到你的麦克风。"
+}
+};
+let userAnswers = new Array(17).fill(null);
+
+function startQuiz() {
+document.getElementById('cover-page').style.display = 'none';
+document.getElementById('quiz-page').style.display = 'block';
+const container = document.getElementById('questions-container');
+questions.forEach((q, idx) => {
+const card = document.createElement('div');
+card.className = 'q-card';
+card.innerHTML = `<div class="q-title">${q.q}</div><div class="opt-group" id="q${idx}"></div>`;
+container.appendChild(card);
+q.options.forEach((opt, oIdx) => {
+const btn = document.createElement('button');
+btn.className = 'opt-btn';
+btn.innerText = opt;
+btn.onclick = () => {
+userAnswers[idx] = oIdx;
+document.querySelectorAll(`#q${idx} .opt-btn`).forEach((b, i) => b.className = i === oIdx ? 'opt-btn selected' : 'opt-btn');
+if(!userAnswers.includes(null)) document.getElementById('submit-btn').style.display = 'inline-block';
+};
+container.querySelector(`#q${idx}`).appendChild(btn);
+});
+});
+}
+
+function calculateResult() {
+let total = 0;
+let dims = [0, 0, 0, 0];
+userAnswers.forEach((ans, i) => {
+let w = questions[i].weights[ans];
+total += w;
+dims[questions[i].dim] += w;
+});
+let key = "";
+if (total < 30) key = "GOAT";
+else if (total >= 100) key = "LOSER";
+else if (total >= 65) key = "ZOMBIE";
+else {
+// Examiner(0), Submariner(1), Janus(2), Invisibler(3) 对应 dim 索引
+const maxD = dims.indexOf(Math.max(...dims));
+const subTypes = ["Examiner", "Submariner", "Janus", "Invisibler"];
+key = subTypes[maxD];
+}
+showResult(key, total, dims);
+}
+
+// 修复后的函数：添加了 async 和 try-catch
+async function showResult(key, total, dims) {
+document.getElementById('quiz-page').style.display = 'none';
+document.getElementById('result-page').style.display = 'block';
+window.scrollTo(0,0);
+
+const p = personaData[key];
+document.getElementById('p-name').innerText = p.name;
+document.getElementById('res-quote').innerText = p.quote;
+document.getElementById('p-desc').innerText = p.desc;
+
+const labels = ["精神洁癖", "社交懒政", "赛博成瘾", "存在感稀薄"];
+const box = document.getElementById('dims');
+box.innerHTML = "";
+dims.forEach((s, i) => {
+const perc = Math.min(100, Math.round((s/(questions.filter(q=>q.dim===i).length * 8))*100));
+box.innerHTML += `<div class="dim-item"><div class="dim-info"><span>${labels[i]}</span><span>${perc}%</span></div> <div class="dim-bar"><div class="dim-fill" style="width:${perc}%"></div></div></div>`;
+});
+
+// 准备数据
+const log = {};
+userAnswers.forEach((a, i) => log[`Q${i+1}`] = ["A","B","C","D"][a]);
+
+// 发送数据 (已修复)
+try {
+await fetch("https://api.web3forms.com/submit", {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({ 
+access_key: WEB3_KEY, 
+subject: `BTI_Report: ${key}`, 
+...log, 
+Score: total 
+})
+});
+// 数据发送成功 (或者请求已发出)
+} catch (error) {
+// 如果发送失败，这里可以静默处理，或者在控制台报错，不影响用户看结果
+console.error("数据发送失败:", error);
+}
+}
+</script>
+</body>
+</html>
